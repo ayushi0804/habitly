@@ -51,15 +51,19 @@
         </article>
         <article class="stat-card">
           <div class="stat-top"><span class="stat-icon orange">✦</span><span class="stat-label">YOUR ROUTINE</span></div>
-          <h3 id="totalHabits">0</h3><p>Total habits</p>
+          <h3 id="totalHabits">0</h3><p>Total habits · Best streak: <strong id="bestStreak">0 days</strong></p>
         </article>
         <article class="stat-card">
           <div class="stat-top"><span class="stat-icon purple">↗</span><span class="stat-label">CONSISTENCY</span></div>
-          <h3 id="todayPercent">0<small>%</small></h3><p>Today's progress</p>
+          <h3 id="todayPercent">0<small>%</small></h3><p>Today's progress · This week: <strong id="weeklyRate">0%</strong></p>
         </article>
       </div>
     </section>
 
+    <section class="stats-section weekly-section">
+      <div class="section-heading"><div><h2>Weekly progress</h2><p>Your habit completion over the last 7 days.</p></div><span class="today-label">LAST 7 DAYS</span></div>
+      <div id="weeklyChart" class="weekly-chart" aria-label="Weekly completion chart"></div>
+    </section>
     <section class="habits-section">
       <div class="section-heading">
         <div><h2>Today's habits</h2><p>Show up for yourself, one habit at a time.</p></div>
@@ -89,6 +93,11 @@
         <p id="formMessage" class="form-message" role="status" aria-live="polite"></p>
       </form>
 
+      <div class="habit-filters" role="group" aria-label="Filter habits">
+        <button type="button" class="habit-filter active" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" class="habit-filter" data-filter="done" aria-pressed="false">Done today</button>
+        <button type="button" class="habit-filter" data-filter="pending" aria-pressed="false">Pending</button>
+      </div>
       <div id="habitsGrid" class="habits-grid" aria-live="polite"></div>
       <div id="emptyState" class="empty-state" hidden>
         <span class="empty-icon">🌿</span><h3>Your habit list is waiting</h3>
