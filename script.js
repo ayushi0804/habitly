@@ -16,6 +16,7 @@ const starterHabits = [
 
 let habits = loadHabits();
 let selectedEmoji = "🌱";
+let activeFilter = "all";
 
 const elements = {
   date: document.getElementById("todayDate"),
@@ -31,7 +32,10 @@ const elements = {
   count: document.getElementById("habitCount"),
   quote: document.getElementById("quoteText"),
   author: document.getElementById("quoteAuthor"),
-  refreshQuote: document.getElementById("refreshQuote")
+  refreshQuote: document.getElementById("refreshQuote"),
+  chart: document.getElementById("weeklyChart"),
+  bestStreak: document.getElementById("bestStreak"),
+  weeklyRate: document.getElementById("weeklyRate")
 };
 
 function getTodayKey() {
@@ -88,6 +92,40 @@ function isCompletedToday(habit) {
   return habit.completedDates.includes(getTodayKey());
 }
 
+function getDateString(daysAgo) {
+  const date = new Date();
+  date.setHours(12, 0, 0, 0);
+  date.setDate(date.getDate() - daysAgo);
+  return [date.getFullYear(), String(date.getMonth()+1).padStart(2,"0"), String(date.getDate()).padStart(2,"0")].join("-");
+}
+function calculateStreak(completedDates) {
+  const dates = new Set(completedDates);
+  let daysAgo = dates.has(getDateString(0)) ? 0 : 1, streak = 0;
+  while (dates.has(getDateString(daysAgo))) { streak++; daysAgo++; }
+  return streak;
+}
+function getWeeklyCompletionRate() {
+  if (!habits.length) return 0;
+  let completed = 0;
+  for (let daysAgo=0; daysAgo<7; daysAgo++) {
+    const date = getDateString(daysAgo);
+    completed += habits.filter(habit => habit.completedDates.includes(date)).length;
+  }
+  return Math.round(completed / (habits.length * 7) * 100);
+}
+function renderWeeklyChart() {
+  if (!elements.chart) return;
+  const days = [];
+  for (let daysAgo=6; daysAgo>=0; daysAgo--) {
+    const date = getDateString(daysAgo);
+    const count = habits.filter(habit => habit.completedDates.includes(date)).length;
+    const percent = habits.length ? Math.round(count / habits.length * 100) : 0;
+    const label = new Date(date + "T12:00:00").toLocaleDateString("en-US", {weekday:"short"});
+    days.push({date,label,percent,today:daysAgo===0});
+  }
+  elements.chart.innerHTML = days.map(day => `<div class="week-day ${day.today ? "today" : ""}" title="${day.date}: ${day.percent}%"><span class="week-percent">${day.percent}%</span><div class="week-track"><div class="week-bar" style="height:${day.percent}%"></div></div><span class="week-label">${day.label}</span></div>`).join("");
+}
+
 function createHabitCard(habit) {
   const completed = isCompletedToday(habit);
   const safeName = escapeHTML(habit.name);
@@ -97,7 +135,7 @@ function createHabitCard(habit) {
     <article class="habit-card ${completed ? "completed" : ""}" data-id="${escapeHTML(habit.id)}">
       <div class="habit-top">
         <span class="habit-emoji" aria-hidden="true">${safeEmoji}</span>
-        <span class="streak">✦ ${completed ? "Done today" : "Keep it going"}</span>
+        <span class="streak">🔥 ${calculateStreak(habit.completedDates)} day streak</span>
       </div>
       <h3>${safeName}</h3>
       <p>${completed ? "You showed up for yourself today. Well done!" : "One small step is still a step forward."}</p>
@@ -114,10 +152,24 @@ function createHabitCard(habit) {
 }
 
 function renderHabits() {
-  elements.grid.innerHTML = habits.map(createHabitCard).join("");
-  elements.empty.hidden = habits.length !== 0;
-  elements.grid.hidden = habits.length === 0;
+  const visible = habits.filter(habit => activeFilter === "all" || (activeFilter === "done" ? isCompletedToday(habit) : !isCompletedToday(habit)));
+  elements.grid.innerHTML = visible.map(createHabitCard).join("");
+  elements.empty.hidden = visible.length !== 0;
+  elements.grid.hidden = visible.length === 0;
+  if (!visible.length && habits.length) {
+    elements.empty.querySelector("h3").textContent = activeFilter === "done" ? "No habits completed today" : "All caught up!";
+    elements.empty.querySelector("p").textContent = activeFilter === "done" ? "Complete a habit to see it here." : "There are no pending habits for today.";
+  } else if (!habits.length) {
+    elements.empty.querySelector("h3").textContent = "Your habit list is waiting";
+    elements.empty.querySelector("p").textContent = "Add your first habit above. Small beginnings count.";
+  }
+  document.querySelectorAll(".habit-filter").forEach(button => {
+    const selected = button.dataset.filter === activeFilter;
+    button.classList.toggle("active", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
   updateSummary();
+  renderWeeklyChart();
 }
 
 function updateSummary() {
@@ -129,6 +181,9 @@ function updateSummary() {
   elements.total.textContent = totalCount;
   elements.percent.innerHTML = `${percentage}<small>%</small>`;
   elements.count.textContent = `${totalCount} ${totalCount === 1 ? "HABIT" : "HABITS"}`;
+  const best = habits.reduce((max, habit) => Math.max(max, calculateStreak(habit.completedDates)), 0);
+  if (elements.bestStreak) elements.bestStreak.textContent = `${best} ${best === 1 ? "day" : "days"}`;
+  if (elements.weeklyRate) elements.weeklyRate.textContent = `${getWeeklyCompletionRate()}%`;
 }
 
 function showMessage(message, success = false) {
@@ -239,6 +294,12 @@ elements.grid.addEventListener("click", event => {
   if (actionButton.dataset.action === "delete") deleteHabit(card.dataset.id);
 });
 
+document.querySelector(".habit-filters").addEventListener("click", event => {
+  const button = event.target.closest(".habit-filter");
+  if (!button) return;
+  activeFilter = button.dataset.filter;
+  renderHabits();
+});
 elements.refreshQuote.addEventListener("click", loadDailyQuote);
 
 setDate();
