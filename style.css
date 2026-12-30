@@ -85,3 +85,16 @@ button{cursor:pointer}
   .habits-grid{grid-template-columns:1fr;gap:13px}.habit-card{padding:19px}.motivation{font-size:11px;padding:14px}.footer{font-size:10px}
 }
 @media(min-width:601px) and (max-width:767px){.habits-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.weekly-chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:14px;align-items:end;min-height:170px;padding:16px 8px 4px;background:#fff;border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+.week-day{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:7px;min-width:0;height:145px}
+.week-percent{font-size:10px;color:var(--muted);font-weight:700}
+.week-track{height:105px;width:min(100%,48px);display:flex;align-items:flex-end;background:#F1F5F9;border-radius:7px 7px 3px 3px;overflow:hidden}
+.week-bar{width:100%;min-height:2px;background:#99DED4;border-radius:7px 7px 3px 3px}
+.week-day.today .week-bar{background:var(--teal)}
+.week-label{font-size:10px;color:var(--muted)}
+.week-day.today .week-label{color:var(--teal-dark);font-weight:800}
+.habit-filters{display:flex;gap:8px;margin:0 0 16px;flex-wrap:wrap}
+.habit-filter{border:1px solid var(--border);background:#fff;color:var(--muted);padding:7px 14px;border-radius:20px;font-size:11px;font-weight:700}
+.habit-filter.active{background:var(--navy);border-color:var(--navy);color:#fff}
+@media(max-width:600px){.weekly-chart{gap:6px;padding:12px 5px}.week-day{height:130px}.week-track{height:90px;width:75%}}
